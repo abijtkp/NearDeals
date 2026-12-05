@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import { MapPin, Search } from 'lucide-react';
 import api from '../../services/api';
@@ -9,6 +8,7 @@ function Products() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
+  const [location, setLocation] = useState('');
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -27,14 +27,21 @@ function Products() {
   }, []);
 
   // Filter products based on search input
-  const filteredProducts = products.filter((product) => {
-    const search = searchTerm.toLowerCase();
+  
+    const filteredProducts = products.filter((product) => {
+    const search = searchTerm.toLowerCase().trim();
+    const selectedLocation = location.toLowerCase().trim();
 
-    return (
-      product.title.toLowerCase().includes(search) ||
-      product.description.toLowerCase().includes(search)
-    );
-  });
+    const matchesSearch =
+        product.title.toLowerCase().includes(search) ||
+        product.description.toLowerCase().includes(search);
+
+    const matchesLocation =
+        product.location.toLowerCase().includes(selectedLocation);
+
+    return matchesSearch && matchesLocation;
+    });
+
 
   return (
     <section className="products-page">
@@ -62,6 +69,20 @@ function Products() {
           />
         </div>
 
+
+        {/* Location Filter */}
+        <div className="products-search">
+        <MapPin size={20} />
+
+        <input
+            type="text"
+            placeholder="Filter by location..."
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+        />
+        </div>
+
+
         {/* Loading */}
         {loading && <p>Loading products...</p>}
 
@@ -78,7 +99,7 @@ function Products() {
           <>
             {filteredProducts.length === 0 && (
               <p className="no-products">
-                No products match your search.
+                No products match your search or location.
               </p>
             )}
 

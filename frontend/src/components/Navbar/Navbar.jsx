@@ -1,38 +1,53 @@
-
-import { Link, NavLink } from 'react-router-dom';
-import { Search, ShoppingBag } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ShoppingBag } from 'lucide-react';
+import SearchBar from '../SearchBar/SearchBar';
 import './Navbar.css';
 
-function Navbar() {
-  return (
-    <header className="navbar">
-      <div className="container navbar-container">
+function Navbar({
+      searchTerm,
+      setSearchTerm,
+      location,
+      setLocation,
+      onSearch,
+      onLogoClick
+    }) {
+      return (
+        <header className="navbar">
+          <div className="container navbar-container">
 
-        <Link to="/" className="navbar-logo">
-          <span className="logo-icon">
-            <ShoppingBag size={22} />
-          </span>
-          <span>NearDeals</span>
-        </Link>
+            <Link
+              to="/"
+              className="navbar-logo"
+              onClick={onLogoClick}
+            >
 
-        <nav className="navbar-links">
-          <NavLink to="/" end>Home</NavLink>
-          <NavLink to="/products">Browse Products</NavLink>
-        </nav>
+              <span className="logo-icon">
+                <ShoppingBag size={22} />
+              </span>
+              <span>NearDeals</span>
+            </Link>
 
-        <div className="navbar-actions">
-          <Link to="/login" className="login-link">
-            Login
-          </Link>
+            <SearchBar
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+              location={location}
+              setLocation={setLocation}
+              onSearch={onSearch}
+            />
 
-          <Link to="/register" className="register-button">
-            Get Started
-          </Link>
-        </div>
+            <div className="navbar-actions">
+              <Link to="/login" className="login-link">
+                Login
+              </Link>
 
-      </div>
-    </header>
-  );
-}
+              <Link to="/register" className="register-button">
+                Get Started
+              </Link>
+            </div>
 
-export default Navbar;
+          </div>
+        </header>
+      );
+    }
+
+    export default Navbar;

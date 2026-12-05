@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { MapPin, Search } from 'lucide-react';
 import api from '../../services/api';
 import './Products.css';
@@ -9,6 +10,7 @@ function Products() {
   const [error, setError] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [location, setLocation] = useState('');
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -27,7 +29,7 @@ function Products() {
   }, []);
 
   // Filter products based on search input
-  
+
     const filteredProducts = products.filter((product) => {
     const search = searchTerm.toLowerCase().trim();
     const selectedLocation = location.toLowerCase().trim();
@@ -126,9 +128,17 @@ function Products() {
                       <span>{product.location}</span>
                     </div>
 
-                    <button className="product-view-btn">
-                      View Details
+                    <button
+                        type="button"
+                        className="product-view-btn"
+                        onClick={() => {
+                            console.log('Clicked product ID:', product.id);
+                            navigate(`/products/${product.id}`);
+                        }}
+                        >
+                        View Details
                     </button>
+
                   </div>
 
                 </div>

@@ -1,40 +1,71 @@
-
 import { useState } from 'react';
-import { Search, MapPin } from 'lucide-react';
+import { Search, MapPin, X } from 'lucide-react';
 import './SearchBar.css';
 
-function SearchBar() {
-  const [searchTerm, setSearchTerm] = useState('');
+function SearchBar({
+    searchTerm,
+    setSearchTerm,
+    location,
+    setLocation,
+    onSearch
+    }) {
 
-  function handleSearch(e) {
-    e.preventDefault();
 
-    console.log('Searching for:', searchTerm);
-  }
+    const [showLocationInput, setShowLocationInput] = useState(false);
 
-  return (
-    <form className="search-bar" onSubmit={handleSearch}>
-      <div className="search-input-group">
-        <Search size={20} />
+    function handleSearch(e) {
+        e.preventDefault();
+        onSearch();
+        setShowLocationInput(false);
+    }
 
-        <input
-          type="text"
-          placeholder="What are you looking for?"
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-        />
-      </div>
+    return (
+        <form className="search-bar" onSubmit={handleSearch}>
+        <div className="search-input-group">
+            <Search size={18} />
 
-      <div className="search-location">
-        <MapPin size={20} />
-        <span>Location</span>
-      </div>
+            <input
+            type="text"
+            placeholder="What are you looking for?"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            />
+        </div>
 
-      <button type="submit" className="search-button">
-        Search
-      </button>
-    </form>
-  );
-}
+        <div className="search-location-wrapper">
+            <button
+            type="button"
+            className="location-toggle"
+            onClick={() => setShowLocationInput(!showLocationInput)}
+            aria-label="Toggle location search"
+            >
+            {showLocationInput ? (
+                <X size={19} />
+            ) : location.trim() ? (
+                <span className="selected-location">{location}</span>
+            ) : (
+                <MapPin size={19} />
+            )}
+            </button>
 
-export default SearchBar;
+            {showLocationInput && (
+            <div className="location-dropdown">
+                <input
+                type="text"
+                placeholder="Enter location"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                autoFocus
+                />
+            </div>
+            )}
+        </div>
+
+        <button type="submit" className="search-button">
+            Search
+        </button>
+        </form>
+    );
+    }
+
+    export default SearchBar;

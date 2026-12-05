@@ -2,27 +2,44 @@ import { useEffect, useState } from 'react';
 import { MapPin, ArrowRight } from 'lucide-react';
 import api from '../../services/api';
 import './FeatureProducts.css';
+import { useNavigate } from 'react-router-dom';
 
-function FeatureProducts() {
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
 
-  useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const response = await api.get('products/');
-        setProducts(response.data);
-      } catch (error) {
-        console.error('Error fetching products:', error);
-        setError('Unable to load products. Please try again later.');
-      } finally {
-        setLoading(false);
-      }
-    };
+function FeatureProducts({ searchTerm, location }) {
+    const navigate = useNavigate();
+    const [products, setProducts] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
 
-    fetchProducts();
-  }, []);
+    useEffect(() => {
+        const fetchProducts = async () => {
+        try {
+            const response = await api.get('products/');
+            setProducts(response.data);
+        } catch (error) {
+            console.error('Error fetching products:', error);
+            setError('Unable to load products. Please try again later.');
+        } finally {
+            setLoading(false);
+        }
+        };
+
+        fetchProducts();
+    }, []);
+
+    const filteredProducts = products.filter((product) => {
+        const search = searchTerm.toLowerCase().trim();
+        const selectedLocation = location.toLowerCase().trim();
+
+        const matchesSearch =
+            product.title.toLowerCase().includes(search) ||
+            product.description.toLowerCase().includes(search);
+
+        const matchesLocation =
+            product.location.toLowerCase().includes(selectedLocation);
+
+        return matchesSearch && matchesLocation;
+        });
 
   return (
     <section className="featured-section">
@@ -48,9 +65,14 @@ function FeatureProducts() {
           <p>No products available.</p>
         )}
 
+        {!loading && !error && products.length > 0 && filteredProducts.length === 0 && (
+        <p>No products found matching your search.</p>
+        )}
+
+
         {!loading && !error && (
           <div className="products-grid">
-            {products.map((product) => (
+            {filteredProducts.map((product) => (
               <div className="product-card" key={product.id}>
 
                 <div className="product-image">
@@ -72,9 +94,13 @@ function FeatureProducts() {
                     <span>{product.location}</span>
                   </div>
 
-                  <button className="product-view-btn">
+                <button
+                    className="product-view-btn"
+                    onClick={() => navigate(`/products/${product.id}`)}
+                    >
                     View Details
-                  </button>
+                </button>
+
                 </div>
 
               </div>

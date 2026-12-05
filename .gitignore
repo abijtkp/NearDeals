@@ -1,0 +1,32 @@
+
+# Python / Django
+venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+
+# Media files
+media/
+
+# Node dependencies
+**/node_modules/
+
+# Build files
+**/dist/
+**/dist-ssr/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Editor files
+.vscode/
+.idea/
+.DS_Store

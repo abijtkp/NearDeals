@@ -1,0 +1,23 @@
+
+:root {
+  /* Brand Colors */
+  --color-primary: #312E81;
+  --color-secondary: #2563EB;
+  --color-accent: #38BDF8;
+
+  /* Background */
+  --color-background: #F8FAFC;
+  --color-surface: #FFFFFF;
+
+  /* Text */
+  --color-text: #0F172A;
+  --color-muted: #64748B;
+
+  /* Borders and Shadows */
+  --color-border: #E2E8F0;
+  --shadow-card: 0 4px 20px rgba(15, 23, 42, 0.06);
+
+  /* Layout */
+  --container-width: 1280px;
+  --border-radius: 12px;
+}

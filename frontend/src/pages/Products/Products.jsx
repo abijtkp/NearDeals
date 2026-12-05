@@ -1,0 +1,124 @@
+
+import { useEffect, useState } from 'react';
+import { MapPin, Search } from 'lucide-react';
+import api from '../../services/api';
+import './Products.css';
+
+function Products() {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const response = await api.get('products/');
+        setProducts(response.data);
+      } catch (error) {
+        console.error('Error fetching products:', error);
+        setError('Unable to load products.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, []);
+
+  // Filter products based on search input
+  const filteredProducts = products.filter((product) => {
+    const search = searchTerm.toLowerCase();
+
+    return (
+      product.title.toLowerCase().includes(search) ||
+      product.description.toLowerCase().includes(search)
+    );
+  });
+
+  return (
+    <section className="products-page">
+      <div className="container">
+
+        {/* Page Header */}
+        <div className="products-page-header">
+          <h1>Explore Products</h1>
+          <p>Find great deals from people in your local community.</p>
+
+          <div className="products-count">
+            {products.length} products available
+          </div>
+        </div>
+
+        {/* Search Bar */}
+        <div className="products-search">
+          <Search size={20} />
+
+          <input
+            type="search"
+            placeholder="Search products by name or description..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
+
+        {/* Loading */}
+        {loading && <p>Loading products...</p>}
+
+        {/* Error */}
+        {error && <p>{error}</p>}
+
+        {/* Empty Database */}
+        {!loading && !error && products.length === 0 && (
+          <p>No products available.</p>
+        )}
+
+        {/* Search Results */}
+        {!loading && !error && products.length > 0 && (
+          <>
+            {filteredProducts.length === 0 && (
+              <p className="no-products">
+                No products match your search.
+              </p>
+            )}
+
+            <div className="products-grid">
+              {filteredProducts.map((product) => (
+                <div className="product-card" key={product.id}>
+
+                  <div className="product-image">
+                    <img
+                      src={`http://127.0.0.1:8000${product.image}`}
+                      alt={product.title}
+                    />
+                  </div>
+
+                  <div className="product-info">
+                    <h3>{product.title}</h3>
+
+                    <h2>
+                      ₹{Number(product.price).toLocaleString('en-IN')}
+                    </h2>
+
+                    <div className="product-location">
+                      <MapPin size={15} />
+                      <span>{product.location}</span>
+                    </div>
+
+                    <button className="product-view-btn">
+                      View Details
+                    </button>
+                  </div>
+
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+
+      </div>
+    </section>
+  );
+}
+
+export default Products;

@@ -1,0 +1,109 @@
+
+.dashboard {
+  min-height: calc(100vh - 78px);
+  padding: 50px 20px;
+  background: var(--color-background);
+}
+
+.dashboard h1 {
+  margin-bottom: 8px;
+  color: var(--color-text);
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.dashboard > .container > p {
+  margin-bottom: 30px;
+  color: var(--color-muted);
+  font-size: 15px;
+}
+
+.dashboard-products {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.dashboard-product {
+  padding: 22px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+
+.dashboard-product h3 {
+  margin-bottom: 12px;
+  color: var(--color-text);
+  font-size: 18px;
+}
+
+.dashboard-product p {
+  margin-bottom: 8px;
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.dashboard-product-image {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 15px;
+}
+
+.product-card-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.product-card-actions button {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid var(--color-primary);
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+/* Edit button */
+.product-card-actions button:first-child {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+/* Delete button */
+.product-card-actions button:last-child {
+  background: #fff;
+  color: var(--color-primary);
+}
+
+.product-card-actions button:first-child:hover {
+  opacity: 0.9;
+}
+
+.product-card-actions button:last-child:hover {
+  background: #f0efff;
+}
+
+/* Product availability badge */
+.product-status-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.product-status-badge.available {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.product-status-badge.sold {
+  background: #fee2e2;
+  color: #b91c1c;
+}

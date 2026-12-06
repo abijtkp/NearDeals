@@ -1,9 +1,10 @@
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from .models import Product
-from .serializers import ProductSerializer
+from .serializers import ProductSerializer, RegisterSerializer
 from django.shortcuts import get_object_or_404
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework import status
 
 @api_view(['GET'])
 def welcome(request):
@@ -14,13 +15,13 @@ def welcome(request):
 
 @api_view(['GET'])
 def product_list(request):
-    products = Product.objects.all()
+    products = Product.objects.filter(status='available')
     serializer = ProductSerializer(products, many=True)
     return Response(serializer.data)
 
 @api_view(['GET'])
 def product_detail(request, pk):
-    product = get_object_or_404(Product, pk=pk)
+    product = get_object_or_404(Product, pk=pk, status='available')
     serializer = ProductSerializer(product)
     return Response(serializer.data)
 
@@ -30,15 +31,21 @@ def product_detail(request, pk):
 def product_create(request):
     serializer = ProductSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
-    serializer.save()
+    serializer.save(owner=request.user, status='available')
     return Response(serializer.data)
 
 
-@api_view(['PUT'])
+@api_view(['PUT', 'PATCH'])
 @permission_classes([IsAuthenticated])
 def product_update(request, pk):
-    product = get_object_or_404(Product, pk=pk)
-    serializer = ProductSerializer(product, data=request.data)
+    product = get_object_or_404(Product, pk=pk, owner=request.user)
+
+    serializer = ProductSerializer(
+        product, 
+        data=request.data, 
+        partial=request.method == 'PATCH'
+        )
+    
     serializer.is_valid(raise_exception=True)
     serializer.save()
 
@@ -47,9 +54,50 @@ def product_update(request, pk):
 @api_view(['DELETE'])
 @permission_classes([IsAuthenticated])
 def product_delete(request, pk):
-    product = get_object_or_404(Product, pk=pk)
+    product = get_object_or_404(Product, pk=pk, owner=request.user)
     product.delete()
     return Response({
         "message" : "Product deleted successfully",
         "status" : "success"
     })
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def register(request):
+    serializer = RegisterSerializer(data=request.data)
+
+    if serializer.is_valid():
+        serializer.save()
+
+        return Response(
+            {
+                "message" : "User registered successfully",
+                "user" : serializer.data
+            },
+            status=status.HTTP_201_CREATED
+        )
+
+    return Response(
+        serializer.errors,
+        status=status.HTTP_400_BAD_REQUEST
+    )
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def my_products(request):
+    products = Product.objects.filter(owner=request.user)
+    serializer = ProductSerializer(products, many=True)
+    return Response(serializer.data)
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def my_product_detail(request, pk):
+    product = get_object_or_404(
+        Product,
+        pk=pk,
+        owner=request.user
+    )
+
+    serializer = ProductSerializer(product)
+    return Response(serializer.data)

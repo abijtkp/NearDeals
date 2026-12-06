@@ -1,0 +1,161 @@
+
+.edit-product {
+  min-height: 80vh;
+  padding: 45px 20px;
+  background: #f5f7fb;
+}
+
+.edit-product .container {
+  max-width: 650px;
+  margin: 0 auto;
+  padding: 30px;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+}
+
+.edit-product h1 {
+  margin-bottom: 25px;
+  color: #171c32;
+  font-size: 30px;
+}
+
+.edit-product form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.edit-product form > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.edit-product label {
+  font-weight: 600;
+  color: #343a50;
+}
+
+.edit-product input,
+.edit-product textarea,
+.edit-product select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #d9deea;
+  border-radius: 8px;
+  font-size: 15px;
+  font-family: inherit;
+  outline: none;
+  background: #fff;
+}
+
+.edit-product textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.edit-product input:focus,
+.edit-product textarea:focus,
+.edit-product select:focus {
+  border-color: #39318d;
+  box-shadow: 0 0 0 3px rgba(57, 49, 141, 0.1);
+}
+
+.edit-product form > div:last-child {
+  flex-direction: row;
+  margin-top: 8px;
+}
+
+.edit-product button {
+  padding: 9px 16px;
+  border: 1px solid #39318d;
+  border-radius: 8px;
+  background: #39318d;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+
+.edit-product button[type="button"] {
+  background: white;
+  color: #39318d;
+}
+
+.edit-product button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.edit-product .error-message {
+  color: #dc2626;
+}
+
+@media (max-width: 600px) {
+  .edit-product {
+    padding: 25px 15px;
+  }
+
+  .edit-product .container {
+    padding: 20px;
+  }
+
+  .edit-product form > div:last-child {
+    flex-direction: column;
+  }
+}
+
+
+/* Two-column form layout */
+.edit-product form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+/* Full-width fields */
+.edit-product .form-full {
+  grid-column: 1 / -1;
+}
+
+
+/* Smaller status dropdown */
+.edit-product .status-field select {
+  width: 180px;
+  max-width: 100%;
+  padding-right: 35px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23343a50' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+}
+
+/* Action buttons */
+.edit-product .form-actions {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  margin-top: 5px;
+}
+
+/* Mobile responsive layout */
+@media (max-width: 600px) {
+  .edit-product form {
+    grid-template-columns: 1fr;
+  }
+
+  .edit-product .form-full {
+    grid-column: auto;
+  }
+
+  .edit-product .status-field select {
+    width: 100%;
+  }
+
+  .edit-product .form-actions {
+    flex-direction: column;
+  }
+}

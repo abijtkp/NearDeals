@@ -16,6 +16,10 @@ function DashBoard() {
         const response = await api.get('my-products/');
         setProducts(response.data);
       } catch (error) {
+        console.error('Dashboard error:', error.response?.data);
+        console.error('Status code:', error.response?.status);
+        console.error('Full error:', error);
+
         setErrorMessage('Unable to load your products. Please try again.');
       } finally {
         setIsLoading(false);

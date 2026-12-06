@@ -27,7 +27,12 @@ function Login() {
         password,
       });
 
-      dispatch(setCredentials(response.data));
+      dispatch(
+        setCredentials({
+            ...response.data,
+            username,
+        })
+      );
 
       navigate('/dashboard');
     } catch (error) {

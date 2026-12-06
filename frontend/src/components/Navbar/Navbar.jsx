@@ -1,7 +1,9 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ShoppingBag } from 'lucide-react';
 import SearchBar from '../SearchBar/SearchBar';
 import './Navbar.css';
+import { useSelector, useDispatch } from 'react-redux';
+import { logout } from '../../features/auth/authSlice';
 
 function Navbar({
       searchTerm,
@@ -11,6 +13,19 @@ function Navbar({
       onSearch,
       onLogoClick
     }) {
+
+      const {isAuthenticated, username } = useSelector(
+        (state) => state.auth
+      );
+
+      const dispatch = useDispatch();
+      const navigate = useNavigate();
+
+      function handleLogout() {
+        dispatch(logout());
+        navigate('/login');
+      }
+
       return (
         <header className="navbar">
           <div className="container navbar-container">
@@ -36,13 +51,35 @@ function Navbar({
             />
 
             <div className="navbar-actions">
-              <Link to="/login" className="login-link">
-                Login
-              </Link>
+              {isAuthenticated ? (
+              <>
+                <Link to="/wishlist" className="wishlist-link">
+                  Wishlist
+                </Link>
 
-              <Link to="/register" className="register-button">
-                Get Started
-              </Link>
+                <Link to="/dashboard" className="profile-button">
+                  {username}
+                </Link>
+
+                <button
+                  type="button"
+                  className="logout-button"
+                  onClick={handleLogout}
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+                <>
+                  <Link to="/login" className="login-link">
+                    Login
+                  </Link>
+
+                  <Link to="/register" className="register-button">
+                    Get Started
+                  </Link>
+                </>
+              )}
             </div>
 
           </div>

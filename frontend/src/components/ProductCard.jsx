@@ -1,4 +1,5 @@
 function ProductCard({ product, onEdit, onDelete }) {
+
   return (
     <div className="dashboard-product">
         <span className={`product-status-badge ${product.status}`}>
@@ -14,6 +15,7 @@ function ProductCard({ product, onEdit, onDelete }) {
       <p>{product.description}</p>
       <p>Price: ₹{product.price}</p>
       <p>Location: {product.location}</p>
+      <p> Available Stock: {product.stock}</p>
 
       <div className="product-card-actions">
         <button onClick={() => onEdit(product.id)}>

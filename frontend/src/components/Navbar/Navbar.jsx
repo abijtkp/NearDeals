@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { ShoppingBag, Heart } from 'lucide-react';
+import { ShoppingBag, Heart, ShoppingCart } from 'lucide-react';
 import SearchBar from '../SearchBar/SearchBar';
 import './Navbar.css';
 import { useSelector, useDispatch } from 'react-redux';
@@ -17,8 +17,16 @@ function Navbar({
       const {isAuthenticated, username } = useSelector(
         (state) => state.auth
       );
-      
 
+      const cartItems = useSelector(
+          (state) => state.cart.items
+      );
+
+      const cartCount = cartItems.reduce(
+          (total, item) => total + item.quantity,
+          0
+      );
+      
       const dispatch = useDispatch();
       const navigate = useNavigate();
 
@@ -56,6 +64,16 @@ function Navbar({
               <>
                 <Link to="/wishlist" className="wishlist-link" aria-label="Wishlist" title="Wishlist">
                   <Heart size={21} />
+                </Link>
+
+                <Link to="/cart" className="cart-link" aria-label="Cart" title="Cart">
+                    <ShoppingCart size={21} />
+
+                    {cartCount > 0 && (
+                        <span className="cart-count">
+                            {cartCount}
+                        </span>
+                    )}
                 </Link>
 
                 <Link to="/dashboard" className="profile-button">

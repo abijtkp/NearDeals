@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { MapPin, Search , Heart} from 'lucide-react';
 import api from '../../services/api';
 import './Products.css';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
+import { addToCart } from '../../features/cart/cartSlice';
+import { ShoppingCart } from 'lucide-react';
 
 
 function Products() {
@@ -15,6 +17,7 @@ function Products() {
   const navigate = useNavigate();
 
   const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
+  const dispatch = useDispatch();
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -48,6 +51,26 @@ function Products() {
         console.error('Error adding to wishlist:', error);
         alert('Unable to add product to wishlist.');
     }
+    };
+
+    const handleAddToCart = async (productId) => {
+        if (!isAuthenticated) {
+            navigate('/login');
+            return;
+        }
+
+        try {
+            const response = await api.post(`cart/add/${productId}/`);
+
+            if (response.status === 201) {
+                dispatch(addToCart(response.data.cart_item));
+            }
+
+            alert(response.data.message);
+        } catch (error) {
+            console.error('Error adding to cart:', error);
+            alert('Unable to add product to cart.');
+        }
     };
 
     const filteredProducts = products.filter((product) => {
@@ -167,6 +190,15 @@ function Products() {
                         }}
                         >
                         View Details
+                    </button>
+
+                    <button
+                        type="button"
+                        className="add-to-cart-btn"
+                        onClick={() => handleAddToCart(product.id)}
+                    >
+                        <ShoppingCart size={18} />
+                        Add to Cart
                     </button>
 
                   </div>

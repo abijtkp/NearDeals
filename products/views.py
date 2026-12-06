@@ -1,10 +1,15 @@
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
-from .models import Product, Wishlist
-from .serializers import ProductSerializer, RegisterSerializer, WishlistSerializer
 from django.shortcuts import get_object_or_404
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework import status
+from .models import Product, Wishlist, CartItem
+from .serializers import (
+    ProductSerializer,
+    RegisterSerializer,
+    WishlistSerializer,
+    CartItemSerializer,
+)
 
 @api_view(['GET'])
 def welcome(request):
@@ -15,13 +20,13 @@ def welcome(request):
 
 @api_view(['GET'])
 def product_list(request):
-    products = Product.objects.filter(status='available')
+    products = Product.objects.filter(status='available', stock__gt=0)
     serializer = ProductSerializer(products, many=True)
     return Response(serializer.data)
 
 @api_view(['GET'])
 def product_detail(request, pk):
-    product = get_object_or_404(Product, pk=pk, status='available')
+    product = get_object_or_404(Product, pk=pk, status='available', stock__gt=0)
     serializer = ProductSerializer(product)
     return Response(serializer.data)
 
@@ -167,6 +172,134 @@ def remove_from_wishlist(request, pk):
     return Response(
         {
             "message": "Product removed from wishlist successfully",
+            "status": "success"
+        },
+        status=status.HTTP_200_OK
+    )
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def add_to_cart(request, pk):
+    product = get_object_or_404(
+        Product,
+        pk=pk,
+        status='available'
+    )
+
+    if product.stock < 1:
+        return Response(
+            {
+                "message" : "This producct is out of stock",
+                "status" : "error"
+            },
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    cart_item, created = CartItem.objects.get_or_create(
+        user=request.user,
+        product=product
+    )
+
+    if not created:
+        return Response(
+            {
+                "message": "Product already exists in your cart.",
+                "status": "success"
+            },
+            status=status.HTTP_200_OK
+        )
+
+    serializer = CartItemSerializer(cart_item)
+
+    return Response(
+        {
+            "message": "Product added to cart successfully.",
+            "status": "success",
+            "cart_item": serializer.data
+        },
+        status=status.HTTP_201_CREATED
+    )
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def view_cart(request):
+    cart_items = CartItem.objects.filter(
+        user=request.user
+    ).select_related('product')
+
+    serializer = CartItemSerializer(
+        cart_items,
+        many=True
+    )
+
+    return Response(serializer.data)
+
+@api_view(['PATCH'])
+@permission_classes([IsAuthenticated])
+def update_cart_quantity(request, pk):
+    cart_item = get_object_or_404(
+        CartItem,
+        pk=pk,
+        user=request.user
+    )
+
+    quantity = request.data.get('quantity')
+
+    if quantity is None:
+        return Response(
+            {"message": "Quantity is required."},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    if not isinstance(quantity, int) or isinstance(quantity, bool) or quantity < 1:
+        return Response(
+            {"message": "Quantity must be an integer greater than 0."},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    if cart_item.product.status != 'available' or cart_item.product.stock < 1:
+        return Response(
+            {"message": "This product is currently out of stock."},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    if quantity > cart_item.product.stock:
+        return Response(
+            {
+                "message": f"Only {cart_item.product.stock} item(s) are available."
+            },
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    cart_item.quantity = quantity
+    cart_item.save(update_fields=['quantity'])
+
+    serializer = CartItemSerializer(cart_item)
+
+    return Response(
+        {
+            "message": "Cart quantity updated successfully.",
+            "status": "success",
+            "cart_item": serializer.data
+        },
+        status=status.HTTP_200_OK
+    )
+
+
+@api_view(['DELETE'])
+@permission_classes([IsAuthenticated])
+def remove_from_cart(request, pk):
+    cart_item = get_object_or_404(
+        CartItem,
+        pk=pk,
+        user=request.user
+    )
+
+    cart_item.delete()
+
+    return Response(
+        {
+            "message": "Product removed from cart successfully.",
             "status": "success"
         },
         status=status.HTTP_200_OK

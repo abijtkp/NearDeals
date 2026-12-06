@@ -5,6 +5,8 @@ import './FeatureProducts.css';
 import { useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { addToWishlist, removeFromWishlist } from '../../features/wishlist/wishlistSlice';
+import { addToCart } from '../../features/cart/cartSlice';
+import { ShoppingCart } from 'lucide-react';
 
 
 function FeatureProducts({ searchTerm, location }) {
@@ -17,6 +19,10 @@ function FeatureProducts({ searchTerm, location }) {
 
     const wishlistItems = useSelector(
         (state) => state.wishlist.items
+    );
+
+    const cartItems = useSelector(
+        (state) => state.cart.items
     );
 
     const [products, setProducts] = useState([]);
@@ -44,6 +50,26 @@ function FeatureProducts({ searchTerm, location }) {
         } catch (error) {
             console.error('Error updating wishlist:', error);
             alert('Unable to update wishlist.');
+        }
+    };
+
+    const handleAddToCart = async (productId) => {
+        if (!isAuthenticated) {
+            navigate('/login');
+            return;
+        }
+
+        try {
+            const response = await api.post(`cart/add/${productId}/`);
+
+            if (response.status === 201) {
+                dispatch(addToCart(response.data.cart_item));
+            }
+
+            alert(response.data.message);
+        } catch (error) {
+            console.error('Error adding to cart:', error);
+            alert('Unable to add product to cart.');
         }
     };
 
@@ -161,6 +187,15 @@ function FeatureProducts({ searchTerm, location }) {
                     onClick={() => navigate(`/products/${product.id}`)}
                     >
                     View Details
+                </button>
+
+                <button
+                    type="button"
+                    className="add-to-cart-btn"
+                    onClick={() => handleAddToCart(product.id)}
+                >
+                    <ShoppingCart size={18} />
+                    Add to Cart
                 </button>
 
                 </div>

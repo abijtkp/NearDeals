@@ -1,10 +1,19 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { ShoppingCart } from 'lucide-react';
 import api from '../../services/api';
+import { addToCart } from '../../features/cart/cartSlice';
 import './ProductDetails.css';
 
 function ProductDetails() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+
+  const isAuthenticated = useSelector(
+    (state) => state.auth.isAuthenticated
+  );
 
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -25,6 +34,26 @@ function ProductDetails() {
 
     fetchProduct();
   }, [id]);
+
+  const handleAddToCart = async () => {
+        if (!isAuthenticated) {
+            navigate('/login');
+            return;
+        }
+
+        try {
+            const response = await api.post(`cart/add/${product.id}/`);
+
+            if (response.status === 201) {
+                dispatch(addToCart(response.data.cart_item));
+            }
+
+            alert(response.data.message);
+        } catch (error) {
+            console.error('Error adding to cart:', error);
+            alert('Unable to add product to cart.');
+        }
+    };
 
   if (loading) {
     return <p>Loading product details...</p>;
@@ -48,6 +77,15 @@ function ProductDetails() {
       <h2>₹{Number(product.price).toLocaleString('en-IN')}</h2>
       <p>{product.description}</p>
       <p>Location: {product.location}</p>
+
+      <button
+            type="button"
+            className="add-to-cart-btn"
+            onClick={handleAddToCart}
+        >
+            <ShoppingCart size={18} />
+            Add to Cart
+      </button>
     </div>
   </section>
 );

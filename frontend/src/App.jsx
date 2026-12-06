@@ -9,9 +9,13 @@ import DashBoard from './pages/DashBoard/Dashboard.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import EditProduct from './pages/EditProduct/EditProduct.jsx';
 import Wishlist from './pages/Wishlist/Wishlist.jsx';
+import Cart from './pages/Cart/Cart.jsx';
 import { useDispatch, useSelector } from 'react-redux';
 import api from './services/api';
 import { setWishlist } from './features/wishlist/wishlistSlice';
+import { setCart, setCartLoading, setCartError } from './features/cart/cartSlice';
+
+
 
 
 function App() {
@@ -51,6 +55,35 @@ function App() {
 
       fetchWishlist();
     }, [isAuthenticated, dispatch]);
+
+   useEffect(() => {
+      if (!isAuthenticated) {
+          dispatch(setCart([]));
+          return;
+      }
+
+      const fetchCart = async () => {
+          dispatch(setCartLoading(true));
+
+          try {
+              const response = await api.get('cart/');
+              dispatch(setCart(response.data));
+          } catch (error) {
+              console.error('Error fetching cart:', error);
+
+              dispatch(
+                  setCartError(
+                      error.response?.data?.message ||
+                      'Unable to load your cart. Please try again.'
+                  )
+              );
+          } finally {
+              dispatch(setCartLoading(false));
+          }
+      };
+
+      fetchCart();
+  }, [isAuthenticated, dispatch]);
 
   function handleExploreProducts() {
     setSearchTerm('');
@@ -110,6 +143,15 @@ function App() {
                 <Wishlist />
               </ProtectedRoute>
             }
+          />
+
+          <Route
+              path="/cart"
+              element={
+                  <ProtectedRoute>
+                      <Cart />
+                  </ProtectedRoute>
+              }
           />
 
           <Route

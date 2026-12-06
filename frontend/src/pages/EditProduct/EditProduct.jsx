@@ -13,6 +13,7 @@ function EditProduct() {
     price: '',
     location: '',
     status: 'available',
+    stock: 1,
   });
 
   const [isLoading, setIsLoading] = useState(true);
@@ -30,6 +31,7 @@ function EditProduct() {
                 price: response.data.price,
                 location: response.data.location,
                 status: response.data.status,
+                stock: response.data.stock,
             });
         } catch (error) {
             setErrorMessage('Unable to load product details.');
@@ -52,6 +54,16 @@ function EditProduct() {
 
     async function handleSubmit(event) {
         event.preventDefault();
+
+        if (Number(formData.price) <= 0) {
+            setErrorMessage('Price must be greater than zero.');
+            return;
+        }
+
+        if (!Number.isInteger(Number(formData.stock)) || Number(formData.stock) < 1) {
+            setErrorMessage('Stock must be a whole number greater than zero.');
+            return;
+        }
 
         setIsSubmitting(true);
         setErrorMessage('');
@@ -114,6 +126,19 @@ function EditProduct() {
                     name="location"
                     value={formData.location}
                     onChange={handleChange}
+                    />
+                </div>
+
+                <div className="form-field">
+                    <label>Available Stock</label>
+                    <input
+                        type="number"
+                        name="stock"
+                        min="1"
+                        step="1"
+                        value={formData.stock}
+                        onChange={handleChange}
+                        required
                     />
                 </div>
 

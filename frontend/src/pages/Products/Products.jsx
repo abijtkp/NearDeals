@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MapPin, Search } from 'lucide-react';
+import { MapPin, Search , Heart} from 'lucide-react';
 import api from '../../services/api';
 import './Products.css';
+import { useSelector } from 'react-redux';
+
 
 function Products() {
   const [products, setProducts] = useState([]);
@@ -11,6 +13,8 @@ function Products() {
   const [searchTerm, setSearchTerm] = useState('');
   const [location, setLocation] = useState('');
   const navigate = useNavigate();
+
+  const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -28,20 +32,36 @@ function Products() {
     fetchProducts();
   }, []);
 
-  // Filter products based on search input
+  const handleAddToWishlist = async (productId) => {
+    if (!isAuthenticated) {
+        navigate('/login');
+        return;
+    }
+
+    try {
+        const response = await api.post(
+        `wishlist/add/${productId}/`
+        );
+
+        alert(response.data.message);
+    } catch (error) {
+        console.error('Error adding to wishlist:', error);
+        alert('Unable to add product to wishlist.');
+    }
+    };
 
     const filteredProducts = products.filter((product) => {
-    const search = searchTerm.toLowerCase().trim();
-    const selectedLocation = location.toLowerCase().trim();
+        const search = searchTerm.toLowerCase().trim();
+        const selectedLocation = location.toLowerCase().trim();
 
-    const matchesSearch =
-        product.title.toLowerCase().includes(search) ||
-        product.description.toLowerCase().includes(search);
+        const matchesSearch =
+            product.title.toLowerCase().includes(search) ||
+            product.description.toLowerCase().includes(search);
 
-    const matchesLocation =
-        product.location.toLowerCase().includes(selectedLocation);
+        const matchesLocation =
+            product.location.toLowerCase().includes(selectedLocation);
 
-    return matchesSearch && matchesLocation;
+        return matchesSearch && matchesLocation;
     });
 
 
@@ -110,11 +130,21 @@ function Products() {
                 <div className="product-card" key={product.id}>
 
                   <div className="product-image">
-                    <img
-                      src={`http://127.0.0.1:8000${product.image}`}
-                      alt={product.title}
-                    />
-                  </div>
+                        <img
+                        src={`http://127.0.0.1:8000${product.image}`}
+                        alt={product.title}
+                        />
+
+                        <button
+                            type="button"
+                            className="wishlist-btn"
+                            onClick={() => handleAddToWishlist(product.id)}
+                            aria-label="Add to Wishlist"
+                            title="Add to Wishlist"
+                        >
+                            <Heart size={20} />
+                        </button>
+                    </div>
 
                   <div className="product-info">
                     <h3>{product.title}</h3>

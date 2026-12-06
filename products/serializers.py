@@ -1,10 +1,8 @@
-
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
-
-from .models import Product
+from .models import Product, Wishlist
 
 
 class ProductSerializer(serializers.ModelSerializer):
@@ -40,3 +38,11 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         return User.objects.create_user(**validated_data)
+
+class WishlistSerializer(serializers.ModelSerializer):
+    product = ProductSerializer(read_only=True)
+
+    class Meta:
+        model = Wishlist
+        fields = ['id', 'product', 'created_at']
+        read_only_fields = ['id', 'created_at']

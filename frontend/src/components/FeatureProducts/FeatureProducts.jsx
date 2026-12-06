@@ -1,15 +1,51 @@
 import { useEffect, useState } from 'react';
-import { MapPin, ArrowRight } from 'lucide-react';
+import { MapPin, ArrowRight, Heart } from 'lucide-react';
 import api from '../../services/api';
 import './FeatureProducts.css';
 import { useNavigate } from 'react-router-dom';
+import { useSelector, useDispatch } from 'react-redux';
+import { addToWishlist, removeFromWishlist } from '../../features/wishlist/wishlistSlice';
 
 
 function FeatureProducts({ searchTerm, location }) {
     const navigate = useNavigate();
+    const dispatch = useDispatch();
+
+    const isAuthenticated = useSelector(
+        (state) => state.auth.isAuthenticated
+    );
+
+    const wishlistItems = useSelector(
+        (state) => state.wishlist.items
+    );
+
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+
+    const handleToggleWishlist = async (productId) => {
+        if (!isAuthenticated) {
+            navigate('/login');
+            return;
+        }
+
+        const wishlistItem = wishlistItems.find(
+            (item) => item.product.id === productId
+        );
+
+        try {
+            if (wishlistItem) {
+                await api.delete(`wishlist/remove/${wishlistItem.id}/`);
+                dispatch(removeFromWishlist(wishlistItem.id));
+            } else {
+                const response = await api.post(`wishlist/add/${productId}/`);
+                dispatch(addToWishlist(response.data.wishlist));
+            }
+        } catch (error) {
+            console.error('Error updating wishlist:', error);
+            alert('Unable to update wishlist.');
+        }
+    };
 
     useEffect(() => {
         const fetchProducts = async () => {
@@ -76,14 +112,40 @@ function FeatureProducts({ searchTerm, location }) {
               <div className="product-card" key={product.id}>
 
                 <div className="product-image">
-                  <img
-                    src={`http://127.0.0.1:8000${product.image}`}
-                    alt={product.title}
-                  />
+                    <img
+                        src={`http://127.0.0.1:8000${product.image}`}
+                        alt={product.title}
+                    />
+
+                    <button
+                        type="button"
+                        className={`wishlist-btn ${
+                            wishlistItems.some(
+                                (item) => item.product.id === product.id
+                            ) ? 'wishlisted' : ''
+                        }`}
+                        onClick={() => handleToggleWishlist(product.id)}
+                        aria-label="Toggle Wishlist"
+                    >
+                        <Heart
+                            size={20}
+                            fill={
+                                wishlistItems.some(
+                                    (item) => item.product.id === product.id
+                                ) ? '#e53935' : 'none'
+                            }
+                            color={
+                                wishlistItems.some(
+                                    (item) => item.product.id === product.id
+                                ) ? '#e53935' : 'currentColor'
+                            }
+                        />
+                    </button>
                 </div>
 
                 <div className="product-info">
                   <h3>{product.title}</h3>
+
 
                   <h2>
                     ₹{Number(product.price).toLocaleString('en-IN')}

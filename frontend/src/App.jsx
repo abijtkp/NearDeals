@@ -8,12 +8,21 @@ import ProductDetails from './pages/ProductDetails/ProductDetails.jsx';
 import DashBoard from './pages/DashBoard/Dashboard.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import EditProduct from './pages/EditProduct/EditProduct.jsx';
+import Wishlist from './pages/Wishlist/Wishlist.jsx';
+import { useDispatch, useSelector } from 'react-redux';
+import api from './services/api';
+import { setWishlist } from './features/wishlist/wishlistSlice';
 
 
 function App() {
   const [searchTerm, setSearchTerm] = useState('');
   const [location, setLocation] = useState('');
   const [showProductListing, setShowProductListing] = useState(false);
+  const dispatch = useDispatch();
+
+  const isAuthenticated = useSelector(
+    (state) => state.auth.isAuthenticated
+  );
 
   useEffect(() => {
     if (searchTerm.trim() !== '' || location.trim() !== '') {
@@ -24,6 +33,24 @@ function App() {
   function handleSearch() {
     setShowProductListing(true);
   }
+
+  useEffect(() => {
+      if (!isAuthenticated) {
+        dispatch(setWishlist([]));
+        return;
+      }
+
+      const fetchWishlist = async () => {
+        try {
+          const response = await api.get('wishlist/');
+          dispatch(setWishlist(response.data));
+        } catch (error) {
+          console.error('Error fetching wishlist:', error);
+        }
+      };
+
+      fetchWishlist();
+    }, [isAuthenticated, dispatch]);
 
   function handleExploreProducts() {
     setSearchTerm('');
@@ -72,6 +99,15 @@ function App() {
             element={
               <ProtectedRoute>
                 <DashBoard />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/wishlist"
+            element={
+              <ProtectedRoute>
+                <Wishlist />
               </ProtectedRoute>
             }
           />

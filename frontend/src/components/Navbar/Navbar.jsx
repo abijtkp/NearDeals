@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { ShoppingBag } from 'lucide-react';
+import { ShoppingBag, Heart } from 'lucide-react';
 import SearchBar from '../SearchBar/SearchBar';
 import './Navbar.css';
 import { useSelector, useDispatch } from 'react-redux';
@@ -17,6 +17,7 @@ function Navbar({
       const {isAuthenticated, username } = useSelector(
         (state) => state.auth
       );
+      
 
       const dispatch = useDispatch();
       const navigate = useNavigate();
@@ -53,8 +54,8 @@ function Navbar({
             <div className="navbar-actions">
               {isAuthenticated ? (
               <>
-                <Link to="/wishlist" className="wishlist-link">
-                  Wishlist
+                <Link to="/wishlist" className="wishlist-link" aria-label="Wishlist" title="Wishlist">
+                  <Heart size={21} />
                 </Link>
 
                 <Link to="/dashboard" className="profile-button">

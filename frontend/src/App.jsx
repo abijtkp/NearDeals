@@ -23,6 +23,11 @@ function App() {
   const [searchTerm, setSearchTerm] = useState('');
   const [location, setLocation] = useState('');
   const [showProductListing, setShowProductListing] = useState(false);
+
+  const [minPrice, setMinPrice] = useState('');
+  const [maxPrice, setMaxPrice] = useState('');
+  const [sortBy, setSortBy] = useState('newest');
+
   const dispatch = useDispatch();
 
   const isAuthenticated = useSelector(
@@ -98,6 +103,7 @@ function App() {
     setShowProductListing(false);
   }
 
+  
   return (
     <>
       <Navbar
@@ -109,6 +115,40 @@ function App() {
         onLogoClick={handleLogoClick}
       />
 
+      {/* Global Product Filters */}
+      <section className="global-filter-bar">
+        <div className="container global-filter-container">
+          <div className="global-price-filter">
+            <input
+              type="number"
+              placeholder="Min Price"
+              value={minPrice}
+              onChange={(e) => setMinPrice(e.target.value)}
+              min="0"
+            />
+
+            <input
+              type="number"
+              placeholder="Max Price"
+              value={maxPrice}
+              onChange={(e) => setMaxPrice(e.target.value)}
+              min="0"
+            />
+          </div>
+
+          <div className="global-sort-filter">
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+            >
+              <option value="newest">Newest First</option>
+              <option value="low-to-high">Price: Low to High</option>
+              <option value="high-to-low">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
       <main>
         <Routes>
           <Route
@@ -119,15 +159,38 @@ function App() {
                 location={location}
                 showProductListing={showProductListing}
                 onExploreProducts={handleExploreProducts}
+                minPrice={minPrice}
+                maxPrice={maxPrice}
+                sortBy={sortBy}
               />
             }
           />
 
-          <Route path="/products" element={<Products />} />
-          <Route path="/products/:id" element={<ProductDetails />} />
+          <Route
+            path="/products"
+            element={
+              <Products
+                searchTerm={searchTerm}
+                location={location}
+                minPrice={minPrice}
+                maxPrice={maxPrice}
+                sortBy={sortBy}
+              />
+            }
+          />
+
+          <Route
+            path="/products/:id"
+            element={<ProductDetails />}
+          />
+
           <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<h1>Register Page</h1>} />
-    
+
+          <Route
+            path="/register"
+            element={<h1>Register Page</h1>}
+          />
+
           <Route
             path="/dashboard"
             element={
@@ -147,12 +210,12 @@ function App() {
           />
 
           <Route
-              path="/cart"
-              element={
-                  <ProtectedRoute>
-                      <Cart />
-                  </ProtectedRoute>
-              }
+            path="/cart"
+            element={
+              <ProtectedRoute>
+                <Cart />
+              </ProtectedRoute>
+            }
           />
 
           <Route
@@ -174,27 +237,27 @@ function App() {
           />
 
           <Route
-              path="/checkout"
-              element={
-                  <ProtectedRoute>
-                      <Checkout />
-                  </ProtectedRoute>
-              }
+            path="/checkout"
+            element={
+              <ProtectedRoute>
+                <Checkout />
+              </ProtectedRoute>
+            }
           />
 
           <Route
-              path="/order-confirmation"
-              element={
-                  <ProtectedRoute>
-                      <OrderConfirmation />
-                  </ProtectedRoute>
-              }
+            path="/order-confirmation"
+            element={
+              <ProtectedRoute>
+                <OrderConfirmation />
+              </ProtectedRoute>
+            }
           />
-
         </Routes>
       </main>
     </>
   );
+
 }
 
 export default App;

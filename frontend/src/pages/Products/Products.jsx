@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MapPin, Search , Heart} from 'lucide-react';
+import { MapPin, Heart} from 'lucide-react';
 import api from '../../services/api';
 import './Products.css';
 import { useDispatch, useSelector } from 'react-redux';
@@ -8,12 +8,10 @@ import { addToCart } from '../../features/cart/cartSlice';
 import { ShoppingCart } from 'lucide-react';
 
 
-function Products() {
+function Products({ searchTerm, location, minPrice, maxPrice, sortBy }) {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [searchTerm, setSearchTerm] = useState('');
-  const [location, setLocation] = useState('');
   const navigate = useNavigate();
 
   const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
@@ -73,19 +71,48 @@ function Products() {
         }
     };
 
-    const filteredProducts = products.filter((product) => {
-        const search = searchTerm.toLowerCase().trim();
-        const selectedLocation = location.toLowerCase().trim();
+    const filteredProducts = products
+        .filter((product) => {
+            const search = searchTerm.trim().toLowerCase();
+            const selectedLocation = location.trim().toLowerCase();
+            const price = Number(product.price);
 
-        const matchesSearch =
-            product.title.toLowerCase().includes(search) ||
-            product.description.toLowerCase().includes(search);
+            // Search filter: title or description
+            const matchesSearch =
+            !search ||
+            String(product.title || '').toLowerCase().includes(search) ||
+            String(product.description || '').toLowerCase().includes(search);
 
-        const matchesLocation =
-            product.location.toLowerCase().includes(selectedLocation);
+            // Location filter
+            const matchesLocation =
+            !selectedLocation ||
+            String(product.location || '').toLowerCase().includes(selectedLocation);
 
-        return matchesSearch && matchesLocation;
-    });
+            // Price filters
+            const matchesMinPrice =
+            minPrice === '' || price >= Number(minPrice);
+
+            const matchesMaxPrice =
+            maxPrice === '' || price <= Number(maxPrice);
+
+            return (
+            matchesSearch &&
+            matchesLocation &&
+            matchesMinPrice &&
+            matchesMaxPrice
+            );
+        })
+        .sort((a, b) => {
+            if (sortBy === 'low-to-high') {
+            return Number(a.price) - Number(b.price);
+            }
+
+            if (sortBy === 'high-to-low') {
+            return Number(b.price) - Number(a.price);
+            }
+
+            return new Date(b.created_at) - new Date(a.created_at);
+        });
 
 
   return (
@@ -98,33 +125,8 @@ function Products() {
           <p>Find great deals from people in your local community.</p>
 
           <div className="products-count">
-            {products.length} products available
+            {filteredProducts.length} products found
           </div>
-        </div>
-
-        {/* Search Bar */}
-        <div className="products-search">
-          <Search size={20} />
-
-          <input
-            type="search"
-            placeholder="Search products by name or description..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-        </div>
-
-
-        {/* Location Filter */}
-        <div className="products-search">
-        <MapPin size={20} />
-
-        <input
-            type="text"
-            placeholder="Filter by location..."
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
-        />
         </div>
 
 
@@ -144,7 +146,7 @@ function Products() {
           <>
             {filteredProducts.length === 0 && (
               <p className="no-products">
-                No products match your search or location.
+                No products match your selected filters.
               </p>
             )}
 

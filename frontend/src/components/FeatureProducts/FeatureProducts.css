@@ -196,3 +196,75 @@
 .add-to-cart-btn:hover {
     background: #334155;
 }
+
+/* Product Filter Section */
+.products-filter-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 30px;
+}
+
+/* Price Filters */
+.products-price-filter {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.products-price-filter input {
+    width: 180px;
+    padding: 10px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    outline: none;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 13px;
+    transition: border-color 0.2s ease;
+}
+
+.products-price-filter input:focus {
+    border-color: #2563eb;
+}
+
+/* Sorting */
+.products-sort select {
+    min-width: 190px;
+    padding: 10px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    outline: none;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.products-sort select:focus {
+    border-color: #2563eb;
+}
+
+/* Responsive Layout */
+@media (max-width: 600px) {
+    .products-filter-section {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .products-price-filter {
+        flex: 1;
+    }
+
+    .products-price-filter input {
+        width: 50%;
+    }
+
+    .products-sort {
+        width: 100%;
+    }
+
+    .products-sort select {
+        width: 100%;
+    }
+}

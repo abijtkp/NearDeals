@@ -369,3 +369,70 @@
 .add-product-link svg {
     flex-shrink: 0;
 }
+
+/* Global Product Filter Bar */
+.global-filter-bar {
+    width: 100%;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    padding: 14px 0;
+}
+
+.global-filter-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.global-price-filter {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.global-price-filter input,
+.global-sort-filter select {
+    height: 42px;
+    padding: 0 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: 14px;
+    outline: none;
+}
+
+.global-price-filter input {
+    width: 150px;
+}
+
+.global-sort-filter select {
+    min-width: 180px;
+    cursor: pointer;
+}
+
+.global-price-filter input:focus,
+.global-sort-filter select:focus {
+    border-color: var(--color-primary);
+}
+
+@media (max-width: 600px) {
+    .global-filter-container {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .global-price-filter {
+        width: 100%;
+    }
+
+    .global-price-filter input {
+        width: 50%;
+        min-width: 0;
+    }
+
+    .global-sort-filter select {
+        width: 100%;
+    }
+}

@@ -6,7 +6,10 @@ function Home({
   searchTerm,
   location,
   showProductListing,
-  onExploreProducts
+  onExploreProducts,
+  minPrice,
+  maxPrice,
+  sortBy
 }) {
   const hasActiveSearch =
     searchTerm.trim() !== '' || location.trim() !== '';
@@ -59,7 +62,10 @@ function Home({
       <FeatureProducts
         searchTerm={searchTerm}
         location={location}
-      />
+        minPrice={minPrice}
+        maxPrice={maxPrice}
+        sortBy={sortBy}
+     />
     </>
   );
 }

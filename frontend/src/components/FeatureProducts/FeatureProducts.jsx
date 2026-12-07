@@ -9,7 +9,7 @@ import { addToCart } from '../../features/cart/cartSlice';
 import { ShoppingCart } from 'lucide-react';
 
 
-function FeatureProducts({ searchTerm, location }) {
+function FeatureProducts({ searchTerm, location, minPrice, maxPrice, sortBy }) {
     const navigate = useNavigate();
     const dispatch = useDispatch();
 
@@ -89,18 +89,44 @@ function FeatureProducts({ searchTerm, location }) {
         fetchProducts();
     }, []);
 
-    const filteredProducts = products.filter((product) => {
-        const search = searchTerm.toLowerCase().trim();
-        const selectedLocation = location.toLowerCase().trim();
+    const filteredProducts = products
+        .filter((product) => {
+            const search = searchTerm.trim().toLowerCase();
+            const selectedLocation = location.trim().toLowerCase();
+            const price = Number(product.price);
 
-        const matchesSearch =
-            product.title.toLowerCase().includes(search) ||
-            product.description.toLowerCase().includes(search);
+            const matchesSearch =
+                !search ||
+                String(product.title || '').toLowerCase().includes(search) ||
+                String(product.description || '').toLowerCase().includes(search);
 
-        const matchesLocation =
-            product.location.toLowerCase().includes(selectedLocation);
+            const matchesLocation =
+                !selectedLocation ||
+                String(product.location || '').toLowerCase().includes(selectedLocation);
 
-        return matchesSearch && matchesLocation;
+            const matchesMinPrice =
+                minPrice === '' || price >= Number(minPrice);
+
+            const matchesMaxPrice =
+                maxPrice === '' || price <= Number(maxPrice);
+
+            return (
+                matchesSearch &&
+                matchesLocation &&
+                matchesMinPrice &&
+                matchesMaxPrice
+            );
+        })
+        .sort((a, b) => {
+            if (sortBy === 'low-to-high') {
+                return Number(a.price) - Number(b.price);
+            }
+
+            if (sortBy === 'high-to-low') {
+                return Number(b.price) - Number(a.price);
+            }
+
+            return new Date(b.created_at) - new Date(a.created_at);
         });
 
   return (
@@ -118,6 +144,7 @@ function FeatureProducts({ searchTerm, location }) {
             View All <ArrowRight size={16} />
           </button>
         </div>
+
 
         {loading && <p>Loading products...</p>}
 

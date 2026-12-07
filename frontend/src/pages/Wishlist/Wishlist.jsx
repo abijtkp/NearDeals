@@ -5,7 +5,6 @@ import './Wishlist.css';
 import { useDispatch } from 'react-redux';
 import { removeFromWishlist } from '../../features/wishlist/wishlistSlice';
 
-
 function Wishlist() {
     const navigate = useNavigate();
 
@@ -26,6 +25,34 @@ function Wishlist() {
         } catch (error) {
             console.error('Error removing wishlist item:', error);
             alert('Unable to remove product from wishlist.');
+        }
+    };
+
+    const handleMoveToCart = async (item) => {
+        try {
+            await api.post(`cart/add/${item.product.id}/`);
+
+            const cartResponse = await api.get('cart/');
+
+            dispatch(setCart(cartResponse.data));
+
+            await api.delete(`wishlist/remove/${item.id}/`);
+
+            dispatch(removeFromWishlist(item.id));
+
+            setWishlistItems((previousItems) =>
+                previousItems.filter(
+                    (wishlistItem) => wishlistItem.id !== item.id
+                )
+            );
+
+            alert('Product moved to cart successfully.');
+        } catch (error) {
+            console.error('Error moving product to cart:', error);
+            alert(
+                error.response?.data?.message ||
+                'Unable to move product to cart.'
+            );
         }
     };
 

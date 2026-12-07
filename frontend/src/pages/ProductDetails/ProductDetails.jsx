@@ -3,7 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { ShoppingCart } from 'lucide-react';
 import api from '../../services/api';
-import { addToCart } from '../../features/cart/cartSlice';
+import { setCart } from '../../features/cart/cartSlice';
+import { removeFromWishlist } from '../../features/wishlist/wishlistSlice';
 import './ProductDetails.css';
 
 function ProductDetails() {
@@ -13,6 +14,10 @@ function ProductDetails() {
 
   const isAuthenticated = useSelector(
     (state) => state.auth.isAuthenticated
+  );
+
+  const wishlistItems = useSelector(
+    (state) => state.wishlist.items
   );
 
   const [product, setProduct] = useState(null);
@@ -44,14 +49,27 @@ function ProductDetails() {
         try {
             const response = await api.post(`cart/add/${product.id}/`);
 
-            if (response.status === 201) {
-                dispatch(addToCart(response.data.cart_item));
+            const cartResponse = await api.get('cart/');
+
+            dispatch(setCart(cartResponse.data));
+
+            const wishlistItem = wishlistItems.find(
+                (item) => item.product.id === product.id
+            );
+
+            if (wishlistItem) {
+                await api.delete(`wishlist/remove/${wishlistItem.id}/`);
+
+                dispatch(removeFromWishlist(wishlistItem.id));
             }
 
             alert(response.data.message);
         } catch (error) {
             console.error('Error adding to cart:', error);
-            alert('Unable to add product to cart.');
+            alert(
+                error.response?.data?.message ||
+                'Unable to add product to cart.'
+            );
         }
     };
 

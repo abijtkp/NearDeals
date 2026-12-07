@@ -22,11 +22,17 @@ function Navbar({
           (state) => state.cart.items
       );
 
+      const wishlistItems = useSelector(
+          (state) => state.wishlist.items
+      );
+
       const cartCount = cartItems.reduce(
           (total, item) => total + item.quantity,
           0
       );
-      
+
+      const wishlistCount = wishlistItems.length;
+
       const dispatch = useDispatch();
       const navigate = useNavigate();
 
@@ -64,7 +70,13 @@ function Navbar({
               <>
                 <Link to="/wishlist" className="wishlist-link" aria-label="Wishlist" title="Wishlist">
                   <Heart size={21} />
-                </Link>
+
+                  {wishlistCount > 0 && (
+                      <span className="wishlist-count">
+                          {wishlistCount}
+                      </span>
+                  )}
+              </Link>
 
                 <Link to="/cart" className="cart-link" aria-label="Cart" title="Cart">
                     <ShoppingCart size={21} />

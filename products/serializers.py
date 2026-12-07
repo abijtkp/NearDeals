@@ -102,6 +102,14 @@ class RegisterSerializer(serializers.ModelSerializer):
 
         return value.lower()
 
+    def validate_username(self, value):
+        if User.objects.filter(username__iexact=value).exists():
+            raise serializers.ValidationError(
+                "An account with this username already exists."
+            )
+
+        return value
+
     def validate_password(self, value):
         try:
             validate_password(value)

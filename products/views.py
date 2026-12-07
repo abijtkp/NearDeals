@@ -13,6 +13,8 @@ from .serializers import (
     CartItemSerializer,
     OrderSerializer,
 )
+from rest_framework_simplejwt.tokens import RefreshToken
+
 
 @api_view(['GET'])
 def product_list(request):
@@ -121,12 +123,16 @@ def register(request):
     serializer = RegisterSerializer(data=request.data)
 
     if serializer.is_valid():
-        serializer.save()
+        user = serializer.save()
+
+        refresh = RefreshToken.for_user(user)
 
         return Response(
             {
-                "message" : "User registered successfully",
-                "user" : serializer.data
+                "message": "User registered successfully",
+                "user": serializer.data,
+                "access": str(refresh.access_token),
+                "refresh": str(refresh),
             },
             status=status.HTTP_201_CREATED
         )
@@ -142,6 +148,15 @@ def my_products(request):
     products = Product.objects.filter(owner=request.user)
     serializer = ProductSerializer(products, many=True)
     return Response(serializer.data)
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def current_user(request):
+    return Response({
+        "id": request.user.id,
+        "username": request.user.username,
+        "email": request.user.email
+    })
 
 
 @api_view(['GET'])
@@ -243,6 +258,16 @@ def add_to_cart(request, pk):
             },
             status=status.HTTP_400_BAD_REQUEST
         )
+
+    if product.owner_id == request.user.id:
+        return Response(
+            {
+                "message": "You cannot add your own product to the cart.",
+                "status": "error"
+            },
+            status=status.HTTP_400_BAD_REQUEST
+        )
+    
 
     cart_item, created = CartItem.objects.get_or_create(
         user=request.user,
@@ -405,11 +430,19 @@ def create_order(request):
                 )
                 continue
 
+            if product.owner_id == request.user.id:
+                errors.append(
+                    f"You cannot purchase your own product: {product.title}."
+                )
+                continue
+
             if product.stock < cart_item.quantity:
                 errors.append(
                     f"{product.title}: Only {product.stock} item(s) available."
                 )
                 continue
+
+
 
             subtotal = product.price * cart_item.quantity
             total_amount += subtotal

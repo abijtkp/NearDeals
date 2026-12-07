@@ -15,36 +15,54 @@ function Login() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  async function handleSubmit(event) {
+  
+ async function handleSubmit(event) {
     event.preventDefault();
 
     setErrorMessage('');
     setIsSubmitting(true);
 
     try {
-      const response = await api.post('token/', {
+        
+        const response = await api.post('token/', {
         username,
         password,
-      });
+        });
 
-      dispatch(
+        const { access, refresh } = response.data;
+
+        localStorage.setItem('access', access);
+
+
+        const userResponse = await api.get('current-user/');
+
+        dispatch(
         setCredentials({
-            ...response.data,
-            username,
+            access,
+            refresh,
+            username: userResponse.data.username,
+            userId: userResponse.data.id,
         })
-      );
+        );
 
-      navigate('/dashboard');
+        navigate('/dashboard');
+
     } catch (error) {
-      if (error.response?.data) {
-        setErrorMessage('Invalid username or password.');
-      } else {
-        setErrorMessage('Unable to connect to the server. Please try again.');
-      }
+        localStorage.removeItem('access');
+        localStorage.removeItem('refresh');
+        localStorage.removeItem('username');
+        localStorage.removeItem('userId');
+
+        setErrorMessage(
+        error.response?.data
+            ? 'Invalid username or password.'
+            : 'Unable to connect to the server. Please try again.'
+        );
     } finally {
-      setIsSubmitting(false);
+        setIsSubmitting(false);
     }
-  }
+    }
+
 
   return (
     <section className="login-page">

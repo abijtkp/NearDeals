@@ -15,6 +15,7 @@ function Products({ searchTerm, location, minPrice, maxPrice, sortBy }) {
   const navigate = useNavigate();
 
   const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
+  const userId = useSelector((state) => state.auth.userId);
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -194,14 +195,24 @@ function Products({ searchTerm, location, minPrice, maxPrice, sortBy }) {
                         View Details
                     </button>
 
-                    <button
-                        type="button"
-                        className="add-to-cart-btn"
-                        onClick={() => handleAddToCart(product.id)}
-                    >
-                        <ShoppingCart size={18} />
-                        Add to Cart
-                    </button>
+                    {isAuthenticated && product.owner === userId ? (
+                        <button
+                            type="button"
+                            className="add-to-cart-btn"
+                            disabled
+                        >
+                            Your Product
+                        </button>
+                    ) : (
+                        <button
+                            type="button"
+                            className="add-to-cart-btn"
+                            onClick={() => handleAddToCart(product.id)}
+                        >
+                            <ShoppingCart size={18} />
+                            Add to Cart
+                        </button>
+                    )}
 
                   </div>
 

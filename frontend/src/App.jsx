@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import Login from './pages/Login/Login.jsx';
 import Navbar from './components/Navbar/Navbar.jsx';
 import Home from './pages/Home/Home.jsx';
@@ -17,7 +17,7 @@ import { setWishlist } from './features/wishlist/wishlistSlice';
 import { setCart, setCartLoading, setCartError } from './features/cart/cartSlice';
 import Checkout from './pages/Checkout/Checkout';
 import OrderConfirmation from './pages/OrderConfirmation/OrderConfirmation';
-
+import Register from './pages/Register/Register.jsx';
 
 function App() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -29,6 +29,13 @@ function App() {
   const [sortBy, setSortBy] = useState('newest');
 
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const currentLocation = useLocation();
+
+  const hideFilters = ['/login', '/register'].includes(
+    currentLocation.pathname
+  );
 
   const isAuthenticated = useSelector(
     (state) => state.auth.isAuthenticated
@@ -92,9 +99,10 @@ function App() {
   }, [isAuthenticated, dispatch]);
 
   function handleExploreProducts() {
-    setSearchTerm('');
-    setLocation('');
-    setShowProductListing(true);
+      setSearchTerm('');
+      setLocation('');
+      setShowProductListing(false);
+      navigate('/products');
   }
 
   function handleLogoClick() {
@@ -116,7 +124,9 @@ function App() {
       />
 
       {/* Global Product Filters */}
+      {!hideFilters && (
       <section className="global-filter-bar">
+        
         <div className="container global-filter-container">
           <div className="global-price-filter">
             <input
@@ -148,6 +158,7 @@ function App() {
           </div>
         </div>
       </section>
+      )}
 
       <main>
         <Routes>
@@ -188,7 +199,7 @@ function App() {
 
           <Route
             path="/register"
-            element={<h1>Register Page</h1>}
+            element={<Register />}
           />
 
           <Route

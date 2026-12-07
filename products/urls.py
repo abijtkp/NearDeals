@@ -15,7 +15,8 @@ from .views import (
     add_to_cart, 
     view_cart, 
     update_cart_quantity,
-    remove_from_cart
+    remove_from_cart,
+    create_order,
 )
 
 urlpatterns = [
@@ -40,4 +41,6 @@ urlpatterns = [
     path("cart/add/<int:pk>/", add_to_cart, name="add_to_cart"),
     path("cart/update/<int:pk>/", update_cart_quantity, name="update_cart_quantity"),
     path("cart/remove/<int:pk>/", remove_from_cart, name="remove_from_cart"),
+
+    path("orders/create/", create_order, name="create_order"),
 ]

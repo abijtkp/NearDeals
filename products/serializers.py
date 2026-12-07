@@ -2,7 +2,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
-from .models import Product, Wishlist, CartItem
+from .models import Product, Wishlist, CartItem, Order, OrderItem
 
 
 class ProductSerializer(serializers.ModelSerializer):
@@ -112,3 +112,35 @@ class CartItemSerializer(serializers.ModelSerializer):
         model = CartItem
         fields = ['id', 'product', 'quantity', 'created_at']
         read_only_fields = ['id', 'created_at']
+
+
+class OrderItemSerializer(serializers.ModelSerializer):
+
+    subtotal = serializers.ReadOnlyField()
+
+    class Meta:
+        model = OrderItem
+        fields = [
+            'id',
+            'product',
+            'product_title',
+            'price',
+            'quantity',
+            'subtotal',
+        ]
+
+
+class OrderSerializer(serializers.ModelSerializer):
+
+    items = OrderItemSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Order
+        fields = [
+            'id',
+            'total_amount',
+            'status',
+            'items',
+            'created_at',
+        ]
+        read_only_fields = fields

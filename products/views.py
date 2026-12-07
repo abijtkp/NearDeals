@@ -3,12 +3,15 @@ from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework import status
-from .models import Product, Wishlist, CartItem
+from .models import Product, Wishlist, CartItem, Order, OrderItem
+from django.db import transaction
+from decimal import Decimal
 from .serializers import (
     ProductSerializer,
     RegisterSerializer,
     WishlistSerializer,
     CartItemSerializer,
+    OrderSerializer,
 )
 
 @api_view(['GET'])
@@ -304,3 +307,120 @@ def remove_from_cart(request, pk):
         },
         status=status.HTTP_200_OK
     )
+
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def create_order(request):
+
+    with transaction.atomic():
+
+        cart_items = list(
+            CartItem.objects.select_for_update().filter(
+                user=request.user
+            )
+        )
+
+        if not cart_items:
+            return Response(
+                {
+                    "message": "Your cart is empty.",
+                    "status": "error"
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        product_ids = [item.product_id for item in cart_items]
+
+        products = Product.objects.select_for_update().filter(
+            id__in=product_ids
+        ).order_by('id')
+
+        product_map = {
+            product.id: product for product in products
+        }
+
+        errors = []
+        total_amount = Decimal('0.00')
+        order_items = []
+
+        for cart_item in cart_items:
+
+            product = product_map.get(cart_item.product_id)
+
+            if product is None:
+                errors.append("A product in your cart no longer exists.")
+                continue
+
+            if product.status != 'available':
+                errors.append(
+                    f"{product.title} is currently unavailable."
+                )
+                continue
+
+            if product.stock < cart_item.quantity:
+                errors.append(
+                    f"{product.title}: Only {product.stock} item(s) available."
+                )
+                continue
+
+            subtotal = product.price * cart_item.quantity
+            total_amount += subtotal
+
+            order_items.append({
+                'product': product,
+                'quantity': cart_item.quantity,
+                'price': product.price,
+            })
+
+        if errors:
+            return Response(
+                {
+                    "message": "Unable to place order.",
+                    "errors": errors,
+                    "status": "error"
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        order = Order.objects.create(
+            user=request.user,
+            total_amount=total_amount
+        )
+
+        OrderItem.objects.bulk_create([
+            OrderItem(
+                order=order,
+                product=item['product'],
+                product_title=item['product'].title,
+                price=item['price'],
+                quantity=item['quantity']
+            )
+            for item in order_items
+        ])
+
+        for item in order_items:
+
+            product = item['product']
+            product.stock -= item['quantity']
+
+            if product.stock == 0:
+                product.status = 'sold'
+
+            product.save(update_fields=['stock', 'status'])
+
+        CartItem.objects.filter(
+            user=request.user
+        ).delete()
+
+        serializer = OrderSerializer(order)
+
+        return Response(
+            {
+                "message": "Order placed successfully.",
+                "status": "success",
+                "order": serializer.data
+            },
+            status=status.HTTP_201_CREATED
+        )

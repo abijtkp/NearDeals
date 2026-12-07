@@ -14,8 +14,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import api from './services/api';
 import { setWishlist } from './features/wishlist/wishlistSlice';
 import { setCart, setCartLoading, setCartError } from './features/cart/cartSlice';
-
-
+import Checkout from './pages/Checkout/Checkout';
+import OrderConfirmation from './pages/OrderConfirmation/OrderConfirmation';
 
 
 function App() {
@@ -161,6 +161,24 @@ function App() {
                 <EditProduct />
               </ProtectedRoute>
             }
+          />
+
+          <Route
+              path="/checkout"
+              element={
+                  <ProtectedRoute>
+                      <Checkout />
+                  </ProtectedRoute>
+              }
+          />
+
+          <Route
+              path="/order-confirmation"
+              element={
+                  <ProtectedRoute>
+                      <OrderConfirmation />
+                  </ProtectedRoute>
+              }
           />
 
         </Routes>

@@ -1,5 +1,6 @@
 import { useSelector, useDispatch } from 'react-redux';
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '../../services/api';
 import {
     updateCartQuantity,
@@ -8,7 +9,9 @@ import {
 import './Cart.css';
 
 function Cart() {
+    
     const dispatch = useDispatch();
+    const navigate = useNavigate();
 
     const cartItems = useSelector(
         (state) => state.cart.items
@@ -174,6 +177,14 @@ function Cart() {
                             <h2>
                                 Total: ₹{cartTotal.toLocaleString('en-IN')}
                             </h2>
+
+                            <button
+                                type="button"
+                                className="checkout-btn"
+                                onClick={() => navigate('/checkout')}
+                            >
+                                Proceed to Checkout
+                            </button>
                         </div>
                     </div>
 

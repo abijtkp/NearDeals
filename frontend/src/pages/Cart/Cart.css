@@ -107,6 +107,9 @@
 .cart-summary {
     display: flex;
     justify-content: flex-end;
+    align-items: center;
+    gap: 28px;
+    flex-wrap: wrap;
     padding: 24px;
     background: white;
     border: 1px solid #e2e8f0;
@@ -210,4 +213,20 @@
     text-align: center;
     font-size: 17px;
     font-weight: 600;
+}
+
+.checkout-btn {
+    padding: 11px 22px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.checkout-btn:hover {
+    background: #1d4ed8;
 }

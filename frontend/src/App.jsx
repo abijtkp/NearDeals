@@ -7,6 +7,7 @@ import Products from './pages/Products/Products.jsx';
 import ProductDetails from './pages/ProductDetails/ProductDetails.jsx';
 import DashBoard from './pages/DashBoard/Dashboard.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
+import AddProduct from './pages/AddProduct/AddProduct.jsx';
 import EditProduct from './pages/EditProduct/EditProduct.jsx';
 import Wishlist from './pages/Wishlist/Wishlist.jsx';
 import Cart from './pages/Cart/Cart.jsx';
@@ -152,6 +153,15 @@ function App() {
                       <Cart />
                   </ProtectedRoute>
               }
+          />
+
+          <Route
+            path="/add-product"
+            element={
+              <ProtectedRoute>
+                <AddProduct />
+              </ProtectedRoute>
+            }
           />
 
           <Route

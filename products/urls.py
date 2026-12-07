@@ -1,6 +1,5 @@
 from django.urls import path
 from .views import (
-    welcome,
     register,
     product_list,
     product_detail,
@@ -20,7 +19,6 @@ from .views import (
 )
 
 urlpatterns = [
-    path("welcome/", welcome, name="welcome"),
 
     path("register/", register, name="register"),
 

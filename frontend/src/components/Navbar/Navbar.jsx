@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { ShoppingBag, Heart, ShoppingCart } from 'lucide-react';
+import { ShoppingBag, Heart, ShoppingCart , Plus} from 'lucide-react';
 import SearchBar from '../SearchBar/SearchBar';
 import './Navbar.css';
 import { useSelector, useDispatch } from 'react-redux';
@@ -68,6 +68,13 @@ function Navbar({
             <div className="navbar-actions">
               {isAuthenticated ? (
               <>
+
+                <Link to="/add-product" className="add-product-link">
+                  <Plus size={18} />
+                  <span>Add Product</span>
+                </Link>
+
+    
                 <Link to="/wishlist" className="wishlist-link" aria-label="Wishlist" title="Wishlist">
                   <Heart size={21} />
 

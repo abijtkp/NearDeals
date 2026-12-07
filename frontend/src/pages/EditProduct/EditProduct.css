@@ -159,3 +159,25 @@
     flex-direction: column;
   }
 }
+
+/* Add Product validation errors */
+.edit-product .field-error {
+  color: #dc2626;
+  font-size: 13px;
+  margin: 0;
+}
+
+/* Add Product submit button */
+.edit-product .submit-product-btn {
+  grid-column: 1 / -1;
+  width: fit-content;
+  padding: 12px 22px;
+  margin-top: 5px;
+}
+
+/* Mobile submit button */
+@media (max-width: 600px) {
+  .edit-product .submit-product-btn {
+    width: 100%;
+  }
+}

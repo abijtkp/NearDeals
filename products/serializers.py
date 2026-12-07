@@ -2,7 +2,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
-from .models import Product, Wishlist, CartItem, Order, OrderItem
+from .models import Product, Wishlist, CartItem, OrderItem, Order
 
 
 class ProductSerializer(serializers.ModelSerializer):
@@ -10,64 +10,81 @@ class ProductSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
         fields = '__all__'
-        read_only_fields = ['owner']
+        read_only_fields = ['owner', 'status', 'created_at']
 
+    def validate_title(self, value):
+        value = value.strip()
 
-class RegisterSerializer(serializers.ModelSerializer):
-    password = serializers.CharField(write_only=True, min_length=8)
-
-    class Meta:
-        model = User
-        fields = ['username', 'email', 'password']
-
-    def validate_email(self, value):
-        if User.objects.filter(email__iexact=value).exists():
+        if not value:
             raise serializers.ValidationError(
-                "An account with this email already exists"
-            )    
-
-        return value.lower()
-
-    def validate_password(self, value):
-        try:
-            validate_password(value)
-        except DjangoValidationError as exc:
-            raise serializers.ValidationError(list(exc.messages))
+                "Product title is required."
+            )
 
         return value
 
-    def create(self, validated_data):
-        return User.objects.create_user(**validated_data)
+    def validate_description(self, value):
+        value = value.strip()
 
-class WishlistSerializer(serializers.ModelSerializer):
-    product = ProductSerializer(read_only=True)
+        if not value:
+            raise serializers.ValidationError(
+                "Product description is required."
+            )
 
-    class Meta:
-        model = Wishlist
-        fields = ['id', 'product', 'created_at']
-        read_only_fields = ['id', 'created_at']
+        return value
 
-from django.contrib.auth.models import User
-from django.contrib.auth.password_validation import validate_password
-from django.core.exceptions import ValidationError as DjangoValidationError
-from rest_framework import serializers
-from .models import Product, Wishlist
+    def validate_price(self, value):
+        if value <= 0:
+            raise serializers.ValidationError(
+                "Price must be greater than zero."
+            )
 
+        return value
 
-class ProductSerializer(serializers.ModelSerializer):
+    def validate_location(self, value):
+        value = value.strip()
 
-    class Meta:
-        model = Product
-        fields = '__all__'
-        read_only_fields = ['owner']
+        if not value:
+            raise serializers.ValidationError(
+                "Location is required."
+            )
+
+        return value
+
+    
 
     def validate_stock(self, value):
         if value < 1:
             raise serializers.ValidationError(
-                "Stock must be atleast 1"
-            )    
-        
+                "Stock must be at least 1."
+            )
+
         return value
+
+    
+
+    
+    def validate_image(self, value):
+        allowed_types = [
+            'image/jpeg',
+            'image/png',
+            'image/webp',
+        ]
+
+        if value.content_type not in allowed_types:
+            raise serializers.ValidationError(
+                "Only JPG, PNG and WEBP images are allowed."
+            )
+
+        max_size = 5 * 1024 * 1024  # 5 MB
+
+        if value.size > max_size:
+            raise serializers.ValidationError(
+                "Image size must not exceed 5 MB."
+            )
+
+        return value
+
+
 
 
 class RegisterSerializer(serializers.ModelSerializer):

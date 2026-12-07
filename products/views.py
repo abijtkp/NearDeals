@@ -15,13 +15,6 @@ from .serializers import (
 )
 
 @api_view(['GET'])
-def welcome(request):
-    return Response({
-        "message": "Welcome to NearDeals",
-        "status": "success"
-    })
-
-@api_view(['GET'])
 def product_list(request):
     products = Product.objects.filter(status='available', stock__gt=0)
     serializer = ProductSerializer(products, many=True)
@@ -34,13 +27,66 @@ def product_detail(request, pk):
     return Response(serializer.data)
 
 
+
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def product_create(request):
+
     serializer = ProductSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
-    serializer.save(owner=request.user, status='available')
-    return Response(serializer.data)
+
+    data = serializer.validated_data
+
+    with transaction.atomic():
+
+        existing_product = Product.objects.select_for_update().filter(
+            owner=request.user,
+            title__iexact=data['title'].strip(),
+            description__iexact=data['description'].strip(),
+            price=data['price'],
+            location__iexact=data['location'].strip()
+        ).first()
+
+        if existing_product:
+            existing_product.stock += data['stock']
+
+            if existing_product.stock > 2147483647:
+                return Response(
+                    {"message": "Maximum stock limit exceeded."},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            existing_product.status = 'available'
+
+            existing_product.save(
+                update_fields=['stock', 'status']
+            )
+
+            updated_serializer = ProductSerializer(existing_product)
+
+            return Response(
+                {
+                    "message": "Existing product stock updated successfully.",
+                    "status": "success",
+                    "product": updated_serializer.data
+                },
+                status=status.HTTP_200_OK
+            )
+
+        new_product = serializer.save(
+            owner=request.user,
+            status='available'
+        )
+
+        return Response(
+            {
+                "message": "Product created successfully.",
+                "status": "success",
+                "product": ProductSerializer(new_product).data
+            },
+            status=status.HTTP_201_CREATED
+        )
+
 
 
 @api_view(['PUT', 'PATCH'])

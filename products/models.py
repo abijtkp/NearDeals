@@ -2,7 +2,7 @@ from django.db import models
 from django.conf import settings
 from decimal import Decimal
 from django.core.validators import MinValueValidator
-
+from rest_framework.validators import ValidationError
 
 class Product(models.Model):
 

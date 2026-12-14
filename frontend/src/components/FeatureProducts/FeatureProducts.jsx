@@ -140,7 +140,7 @@ function FeatureProducts({ searchTerm, location, minPrice, maxPrice, sortBy }) {
         <div className="featured-heading">
           <div>
             <span className="section-tag">Top Picks</span>
-            <h2>Featured Products</h2>
+            <h2>Explore Products</h2>
             <p>Discover great deals from your local community.</p>
           </div>
 

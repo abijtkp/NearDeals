@@ -19,6 +19,9 @@ import Checkout from './pages/Checkout/Checkout';
 import OrderConfirmation from './pages/OrderConfirmation/OrderConfirmation';
 import Register from './pages/Register/Register.jsx';
 
+import NotFound from './pages/NotFound/NotFound.jsx';
+
+
 function App() {
   const [searchTerm, setSearchTerm] = useState('');
   const [location, setLocation] = useState('');
@@ -264,7 +267,11 @@ function App() {
               </ProtectedRoute>
             }
           />
+
+          <Route path="*" element={<NotFound />} />
+          
         </Routes>
+
       </main>
     </>
   );
